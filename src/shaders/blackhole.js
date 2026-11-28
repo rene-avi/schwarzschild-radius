@@ -152,6 +152,51 @@ export const fragmentShader = /* glsl */ `
     return stars * stable;
   }
 
+  // Extended emission has no point-source magnification gain.
+  vec3 galaxyLight(vec3 ray, vec3 dx, vec3 dy) {
+    const vec3 emberwheel = vec3(0.0148001735047023, -0.152375662186770, -0.988211825691928);
+    const float halfLightRadius = 0.03;
+    const float peakBrightness = 0.14;
+    float den = dot(ray, emberwheel);
+    if (den < 0.994) return vec3(0.0);
+
+    vec3 east = normalize(cross(emberwheel, vec3(0.0, 1.0, 0.0)));
+    vec3 north = cross(east, emberwheel);
+    vec2 uv = vec2(dot(ray, east), dot(ray, north)) / den;
+    vec2 jx = (vec2(dot(dx, east), dot(dx, north)) - uv * dot(dx, emberwheel)) / den;
+    vec2 jy = (vec2(dot(dy, east), dot(dy, north)) - uv * dot(dy, emberwheel)) / den;
+    const float axisRatio = 0.55;
+    const float ca = 0.866025403784439;
+    const float sa = 0.5;
+    vec2 q = vec2(ca * uv.x + sa * uv.y, (-sa * uv.x + ca * uv.y) / axisRatio);
+    vec2 qx = vec2(ca * jx.x + sa * jx.y, (-sa * jx.x + ca * jx.y) / axisRatio);
+    vec2 qy = vec2(ca * jy.x + sa * jy.y, (-sa * jy.x + ca * jy.y) / axisRatio);
+    float footprint = sqrt(dot(qx, qx) + dot(qy, qy));
+    float radius = length(q);
+    float scale = halfLightRadius / 1.67834699;
+    float variance = footprint * footprint / 12.0;
+    float width = sqrt(scale * scale + variance);
+    float bulgeWidth = sqrt(0.004 * 0.004 + variance);
+    // Approximate pixel convolution widens each profile and dilutes unresolved images.
+    float profile = exp(-radius / width) * scale * scale / (width * width);
+    float bulge = exp(-radius / bulgeWidth) * 0.004 * 0.004 / (bulgeWidth * bulgeWidth);
+    float edge = 1.0 - smoothstep(0.075, 0.09, radius);
+    float azimuth = radius > 0.000001 ? atan(q.y, q.x) : 0.0;
+    float phase = 2.0 * (azimuth - 2.8 * log(max(radius, 0.002) / halfLightRadius));
+    float armFootprint = footprint * 6.0 / max(radius, 0.004);
+    float resolved = (1.0 - smoothstep(0.2, 0.65, armFootprint)) * smoothstep(0.004, 0.012, radius);
+    float arms = exp(5.0 * (cos(phase) - 1.0));
+    float dust = exp(12.0 * (cos(phase - 0.45) - 1.0));
+    float cloud = 0.5, knots = 0.5;
+    if (footprint * 180.0 < 0.65) cloud = skyNoise(vec3(q * 180.0, 7.3), footprint * 180.0);
+    if (footprint * 480.0 < 0.65) knots = skyNoise(vec3(q * 480.0, -3.1), footprint * 480.0);
+    float lanes = 1.0 - 0.55 * dust * resolved;
+    vec3 smoothLight = blackbody(5500.0) * 0.65 * profile + blackbody(4000.0) * 0.35 * bulge;
+    vec3 armLight = blackbody(10500.0) * vec3(0.65, 0.9, 1.2) * profile * arms * resolved
+      * (0.22 + 0.3 * cloud + 1.4 * pow(max(0.0, knots - 0.38), 2.0));
+    return peakBrightness * edge * (smoothLight * lanes + armLight);
+  }
+
   // ray is normalized; its derivatives come from uniform control flow.
   vec3 skyColor(vec3 ray, vec3 dx, vec3 dy, float pixelAngle) {
     vec3 galaxyNormal = normalize(vec3(-0.32, 0.80, 0.31));
@@ -192,6 +237,7 @@ export const fragmentShader = /* glsl */ `
     float stable = 1.0 - smoothstep(0.008, 0.02, footprint);
     float source = mix(point * stable, resolved, alignment) * step(0.0, dot(ray, alignmentStar));
     skyLight += vec3(0.72, 0.83, 1.0) * source * 2.2;
+    skyLight += galaxyLight(ray, dx, dy);
     return skyLight;
   }
 

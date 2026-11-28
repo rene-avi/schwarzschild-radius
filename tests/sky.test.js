@@ -22,7 +22,7 @@ const calls = (source, name) => [...source.matchAll(new RegExp(`\\b${name}\\(`, 
 function onlyHelpers(name, helpers) {
   const builtins = new Set(['if', 'for', 'return', 'float', 'vec2', 'vec3', 'abs', 'any', 'clamp', 'cross', 'dFdx', 'dFdy',
     'dot', 'exp', 'floor', 'fract', 'greaterThan', 'length', 'max', 'min', 'mix', 'mod', 'normalize', 'pow', 'sign',
-    'smoothstep', 'sqrt', 'step']);
+    'smoothstep', 'sqrt', 'step', 'atan', 'cos', 'log']);
   for (const [, call] of body(name).matchAll(/\b(\w+)\s*\(/g)) {
     assert.ok(builtins.has(call) || helpers.includes(call), `${name}: unbudgeted helper ${call}`);
   }
@@ -49,7 +49,8 @@ function noiseBudget(footprint) {
 
 test('sky work is bounded at default and near-horizon radii, including cube corners', () => {
   for (const [name, helpers] of [
-    ['observedSky', ['skyColor']], ['skyColor', ['starFace', 'skyNoise']], ['starFace', ['hash31', 'blackbody']],
+    ['observedSky', ['skyColor']], ['skyColor', ['starFace', 'skyNoise', 'galaxyLight']], ['starFace', ['hash31', 'blackbody']],
+    ['galaxyLight', ['skyNoise', 'blackbody']],
     ['skyNoise', ['skyGradient']], ['skyGradient', ['hash31']], ['hash31', []], ['blackbody', []],
   ]) onlyHelpers(name, helpers);
   assert.equal(calls(body('observedSky'), 'skyColor'), 1);
@@ -71,6 +72,23 @@ test('sky work is bounded at default and near-horizon radii, including cube corn
   assert.equal(noiseBudget(0.65 / 9), 0, 'coarse octave stops at its cutoff');
   assert.match(body('observedSky').trimStart(), /^if \(uLayers\.y < 0\.5\) return vec3\(0\.0\);/,
     'disabled sky returns before all sky work');
+});
+
+test('extended galaxy has one cheap cone guard and a fixed filtered detail budget', () => {
+  const galaxy = body('galaxyLight');
+  const guard = galaxy.slice(0, galaxy.indexOf('vec3 east'));
+  assert.equal(calls(guard, 'dot'), 1);
+  assert.match(guard, /float den = dot\(ray, emberwheel\);\s*if \(den < 0\.994\) return vec3\(0\.0\);/);
+  assert.doesNotMatch(guard, /\b(?:skyNoise|blackbody|exp|cos|atan|log|normalize)\(/);
+  onlyHelpers('galaxyLight', ['skyNoise', 'blackbody']);
+  assert.doesNotMatch(galaxy, /\b(?:for|while|do)\b/);
+  const octaves = [...galaxy.matchAll(/if \(footprint \* ([\d.]+) < 0\.65\) \w+ = skyNoise\(vec3\(q \* \1, [^;]+;/g)];
+  assert.equal(calls(galaxy, 'skyNoise'), 2);
+  assert.equal(octaves.length, 2, 'both noise octaves are guarded before evaluation');
+  for (const [name, count] of [['exp', 4], ['cos', 2], ['atan', 1], ['log', 1], ['blackbody', 3]]) {
+    assert.equal(calls(galaxy, name), count, `fixed ${name} budget`);
+  }
+  assert.equal(calls(sky, 'galaxyLight'), 1);
 });
 
 test('pre-hash cell rejection conservatively contains every original five-pixel profile', () => {

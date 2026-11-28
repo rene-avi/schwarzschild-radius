@@ -502,20 +502,34 @@ export const fragmentShader = /* glsl */ `
       return;
     }
 
-    // Local orthonormal directions map to coordinate directions with tan(psi') = tan(psi)/lapse.
-    vec3 coordinateRay = normalize(-radial * mu + transverse / lapse);
-    float radialDot = dot(radial, coordinateRay);
-    vec3 impactDirection = normalize(radial - coordinateRay * radialDot);
-    float finiteDistance = 1.0 - radialDot;
-    float deflection = finiteDistance * uLensing / impact
-      + (15.0 * PI / 32.0) * finiteDistance * uLensing * uLensing / (impact * impact);
-    vec3 weakRay = normalize(coordinateRay * cos(deflection) - impactDirection * sin(deflection));
+    // Keep unused strong-field lanes finite before the sky derivatives rejoin.
+    float weakImpact = max(impact, ${G.weakStart.toFixed(1)});
+    float weakB2 = weakImpact * weakImpact;
+    // Two Newton refinements solve r0^3 - b^2 r0 + b^2 L = 0 on its outer root.
+    float root0 = weakImpact - 0.5 * uLensing - 0.375 * uLensing * uLensing / weakImpact;
+    float root1 = root0 - (root0 * root0 - weakB2 + weakB2 * uLensing / root0)
+      / (2.0 * root0 - weakB2 * uLensing / (root0 * root0));
+    float closest = root1 - (root1 * root1 - weakB2 + weakB2 * uLensing / root1)
+      / (2.0 * root1 - weakB2 * uLensing / (root1 * root1));
+    float q = uLensing / closest;
+    float x = min(closest / observerRadius, 1.0);
+    // Signed sqrt(1 - r0/r), using local mu to avoid cancellation at tangency.
+    float observerT = clamp(mu * sqrt((1.0 - q) / (1.0 + x - q * (1.0 + x + x * x))), -1.0, 1.0);
+    vec4 nodes = vec4(0.0694318442, 0.3300094782, 0.6699905218, 0.9305681558);
+    vec4 weights = vec4(0.1739274226, 0.3260725774, 0.3260725774, 0.1739274226);
+    vec4 nodes2 = nodes * nodes;
+    vec4 observer2 = nodes2 * observerT * observerT;
+    // t = sqrt(1 - r0/r) removes the turning-point singularity from dphi.
+    vec4 fullIntegral = inversesqrt((2.0 - 3.0 * q) + (-1.0 + 3.0 * q) * nodes2 - q * nodes2 * nodes2);
+    vec4 observerIntegral = inversesqrt((2.0 - 3.0 * q) + (-1.0 + 3.0 * q) * observer2 - q * observer2 * observer2);
+    float weakPhi = 2.0 * dot(weights, fullIntegral + observerT * observerIntegral);
+    vec3 weakRay = radial * cos(weakPhi) + tangent * sin(weakPhi);
     // Both gates use the same normalized ray and footprint before any cone split.
     vec3 weakSkyRay = normalize(weakRay);
     vec3 weakSkyDx = dFdx(weakSkyRay), weakSkyDy = dFdy(weakSkyRay);
     bool integrateWorld = false;
     if (uWorldCount > 0 && impact >= ${G.weakEnd.toFixed(1)}) integrateWorld = worldNeedsIntegration(initialRay, impact);
-    bool weakShortcut = impact >= ${G.weakEnd.toFixed(1)} && !integrateWorld;
+    bool weakShortcut = impact >= ${G.weakEnd.toFixed(1)} && !captured && !integrateWorld;
 
     float tilt = uTilt * PI / 180.0;
     vec3 normal = vec3(0.0, cos(tilt), -sin(tilt));

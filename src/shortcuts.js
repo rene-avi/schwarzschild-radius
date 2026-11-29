@@ -6,7 +6,7 @@ export const SHORTCUTS = Object.freeze([
   { code: 'Space', action: 'pause', label: 'Space', description: 'Pause or resume simulation', reminder: 'pause' },
   { code: 'KeyR', action: 'reset', label: 'R', description: 'Reset camera, probe and observer clock', reminder: 'reset' },
   { code: 'KeyE', action: 'align', label: 'E', description: 'Align a background star' },
-  { code: 'KeyG', action: 'alignGalaxy', label: 'G', description: 'Align the background galaxy' },
+  { code: 'KeyG', action: 'alignGalaxy', label: 'G', description: 'Show and align the background galaxy' },
   { code: 'KeyH', action: 'hud', label: 'H', description: 'Hide or reveal HUD' },
   { code: 'Escape', action: 'orbit', label: 'Escape', description: 'Return to manual orbit' },
   { code: 'KeyW', action: 'thrustIn', label: 'W', description: 'Thrust inward', camera: true },

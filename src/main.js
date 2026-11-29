@@ -33,6 +33,7 @@ function cancelProbeDrop() {
 let simulationTime = 0;
 let worldPhases = { ...START_PHASES };
 let worldsLayer = true;
+let galaxy = false;
 let pictureWorlds = [];
 let clock = 0;
 let scene;
@@ -74,6 +75,13 @@ function pictureWorldState({ id, drawn, center, radius, phase, radiusM }) {
   const image = cached?.key === key ? cached.image : undefined;
   return { id, drawn, radius, phase, orbitRadius: radiusM / 2, center: image ? [image.x[1], image.x[2], image.x[0]] : null,
     direction: image ? [...image.sceneDirection] : undefined, delay: image?.delay };
+}
+
+function setGalaxy(value) {
+  galaxy = value;
+  if (scene) scene.uniforms.uGalaxy.value = Number(galaxy);
+  ui.setGalaxy(galaxy);
+  ui.setNotice(galaxy ? 'EMBERWHEEL · background galaxy shown' : 'EMBERWHEEL · background galaxy hidden');
 }
 
 function action(type) {
@@ -143,9 +151,11 @@ function action(type) {
       ui.setNotice('STELLAR ALIGNMENT · A background star forms an Einstein ring');
       break;
     case 'alignGalaxy':
+      setGalaxy(true);
       camera.alignGalaxy();
       ui.setNotice('GALACTIC ALIGNMENT · Emberwheel forms an Einstein ring');
       break;
+    case 'galaxy': setGalaxy(!galaxy); break;
     case 'reset':
       cancelProbeDrop();
       camera.reset();
@@ -315,6 +325,7 @@ const debug = new URLSearchParams(window.location.search).get('debug') === '1' ?
   },
   setCamera: values => camera.setCamera(values),
   setLayers(values) {
+    if (typeof values.galaxy === 'boolean') setGalaxy(values.galaxy);
     if (typeof values.worlds === 'boolean') worldsLayer = values.worlds;
     const layers = scene.uniforms.uLayers.value;
     for (const [key, component] of [['disk', 'x'], ['sky', 'y'], ['ring', 'z'], ['probe', 'w']]) {
@@ -341,7 +352,7 @@ Object.defineProperty(window, 'eventHorizon', {
   }, ledger: {
     location: ledger.location, homeSeconds: ledger.homeSeconds, crewSeconds: ledger.crewSeconds,
     bodySeconds: { ...ledger.bodySeconds },
-  }, mission: { open: ui.missionOpen, running: missionRunning },
+  }, mission: { open: ui.missionOpen, running: missionRunning }, galaxy,
   worlds: pictureWorlds.map(pictureWorldState),
   probe: probe ? { ...probe, direction: [...probe.direction], trail: probe.trail.map(event => ({ ...event })),
     ...(metric === 'kerr' ? { position: [...probe.position], flashEvents: probe.flashEvents.map(event => ({ ...event })) } : {}) } : null, paused, clock, simulationTime, fps, renderedFrames,

@@ -108,11 +108,68 @@ test('galaxy has two logarithmic arms with inner dust lanes and separately filte
 test('both metrics reuse the identical galaxy and sky call without new ray derivatives', () => {
   assert.equal(functionBody(kerrFragmentShader, 'galaxyLight'), galaxyBody);
   assert.equal(functionBody(kerrFragmentShader, 'skyColor'), functionBody(fragmentShader, 'skyColor'));
-  assert.match(functionBody(fragmentShader, 'skyColor'), /skyLight \+= galaxyLight\(ray, dx, dy\);/);
+  for (const shader of [fragmentShader, kerrFragmentShader]) {
+    assert.match(shader, /uniform float uGalaxy;/);
+    const sky = functionBody(shader, 'skyColor');
+    assert.match(sky, /if \(uGalaxy > 0\.5\) skyLight \+= galaxyLight\(ray, dx, dy\);/);
+    assert.equal((sky.match(/galaxyLight\(/g) || []).length, 1);
+  }
   assert.doesNotMatch(galaxyBody, /dFdx|dFdy|pixelAngle|uPixelRatio|uLensing|uCameraPosition/);
 });
 
-test('G aligns the orbit camera on the actual GLSL galaxy axis and preserves E and input guards', () => {
+test('galaxy starts hidden and button, G and debug share state, uniform and accessible label updates', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const sceneSource = readFileSync(new URL('../src/scene.js', import.meta.url), 'utf8');
+  const uiSource = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+  assert.match(sceneSource, /uGalaxy: \{ value: 0 \}/);
+  assert.match(main, /let galaxy = false;/);
+  assert.match(main, /mission: \{ open: ui\.missionOpen, running: missionRunning \}, galaxy,/);
+  assert.match(uiSource, /data-action="align"[^\n]+\n\s*<button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false"><span>Background galaxy<\/span><span class="galaxy-state">OFF<\/span><kbd>G<\/kbd>/);
+  assert.equal((main.match(/\bgalaxy\s*=(?!=)/g) || []).length, 2, 'only initialization and shared setter assign visibility');
+  for (const metric of ['schwarzschild', 'kerr']) {
+    const button = { pressed: 'false', word: { textContent: 'OFF' },
+      setAttribute(name, value) { assert.equal(name, 'aria-pressed'); this.pressed = value; },
+      querySelector(selector) { assert.equal(selector, '.galaxy-state'); return this.word; } };
+    const hud = { querySelector(selector) { assert.equal(selector, '[data-action="galaxy"]'); return button; } };
+    let notice, alignments = 0;
+    const ui = { setGalaxy: new Function('hud', `return function(shown) {${functionBody(uiSource, 'setGalaxy')}}`)(hud),
+      setNotice(value) { notice = value; } };
+    const scene = { uniforms: { uGalaxy: { value: 0 }, uLayers: { value: {} } } };
+    const camera = { alignGalaxy() { alignments++; } };
+    const controls = new Function('scene', 'ui', 'camera', 'metric', `
+      ${main.match(/let galaxy = false;/)[0]}
+      let worldsLayer = true;
+      function setGalaxy(value) {${functionBody(main, 'setGalaxy')}}
+      function action(type) {${functionBody(main, 'action')}}
+      function setLayers(values) {${functionBody(main, 'setLayers')}}
+      return { action, setLayers, getGalaxy: () => galaxy };
+    `)(scene, ui, camera, metric);
+    const check = expected => {
+      assert.equal(controls.getGalaxy(), expected);
+      assert.equal(scene.uniforms.uGalaxy.value, Number(expected));
+      assert.equal(button.pressed, String(expected));
+      assert.equal(button.word.textContent, expected ? 'ON' : 'OFF');
+    };
+    check(false);
+    controls.action('galaxy'); check(true);
+    assert.equal(notice, 'EMBERWHEEL · background galaxy shown');
+    controls.action('galaxy'); check(false);
+    assert.equal(notice, 'EMBERWHEEL · background galaxy hidden');
+    assert.equal(alignments, 0, 'button never moves camera');
+    controls.action('alignGalaxy'); check(true);
+    controls.action('alignGalaxy'); check(true);
+    assert.equal(alignments, 2);
+    assert.equal(notice, 'GALACTIC ALIGNMENT · Emberwheel forms an Einstein ring');
+    for (const value of [false, true, false]) {
+      controls.setLayers({ galaxy: value }); check(value);
+      assert.equal(notice, `EMBERWHEEL · background galaxy ${value ? 'shown' : 'hidden'}`);
+    }
+    for (const galaxy of [1, 0, null, 'true']) { controls.setLayers({ galaxy }); check(false); }
+    assert.equal(alignments, 2, 'debug never moves camera');
+  }
+});
+
+test('G enables and aligns the orbit camera on the GLSL galaxy axis and preserves E and input guards', () => {
   const previous = globalThis.window;
   globalThis.window = new EventTarget();
   const camera = new ObservatoryCamera(new EventTarget());
@@ -133,11 +190,12 @@ test('G aligns the orbit camera on the actual GLSL galaxy axis and preserves E a
     close(camera.theta, 0); close(camera.elevation, Math.atan2(5.8, 21));
   } finally { camera.destroy(); globalThis.window = previous; }
   assert.equal(shortcutForCode('KeyG').action, 'alignGalaxy');
+  assert.equal(shortcutForCode('KeyG').description, 'Show and align the background galaxy');
   assert.equal(shortcutForCode('KeyE').action, 'align');
   assert.equal(allowsShortcut({ code: 'KeyG', target: { tagName: 'INPUT', type: 'text' } }), false);
   assert.equal(allowsShortcut({ code: 'KeyG', target: { ownerDocument: { querySelector: () => ({}) } } }), false);
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /case 'alignGalaxy':\s*camera.alignGalaxy\(\);\s*ui.setNotice\('GALACTIC ALIGNMENT · Emberwheel forms an Einstein ring'\);\s*break;/);
+  assert.match(main, /case 'alignGalaxy':\s*setGalaxy\(true\);\s*camera.alignGalaxy\(\);\s*ui.setNotice\('GALACTIC ALIGNMENT · Emberwheel forms an Einstein ring'\);\s*break;/);
 });
 
 test('traceRay locates both default-view galaxy centre images for host frame comparison', () => {

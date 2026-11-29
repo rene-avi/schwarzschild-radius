@@ -136,6 +136,9 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #e9ad752
 .small-cross { font: 15px var(--mono); color: #b18e6d; }
 .alignment-button { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 13px 0 0; color: #bca58b; font: 9px var(--mono); letter-spacing: .2px; }
 .alignment-button:hover { color: #efc79e; }
+.galaxy-button { gap: 6px; }
+.galaxy-state { margin-left: auto; min-width: 3ch; font-weight: 700; }
+.galaxy-button[aria-pressed="true"] { color: #efc79e; }
 .panel-toggle { position: absolute; right: 36px; top: 105px; display: none !important; }
 .panel-closed .control-panel { opacity: 0; pointer-events: none; transform: translateX(10px); }
 .panel-closed .control-panel * { pointer-events: none !important; }
@@ -230,6 +233,12 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #e9ad752
   #hud { --panel-top: 120px; --controls-right: 24px; --controls-width: 235px; --hud-left: 27px; --telemetry-width: 182px; }
   .top-center { display: none; }
   .control-panel { padding: 17px; }
+  .control-panel .parameter + .parameter { margin-top: 14px; }
+  .control-panel .parameter-heading { margin-bottom: 9px; }
+  .control-panel .panel-heading { padding-bottom: 13px; }
+  .control-panel .preset-tabs { margin-bottom: 16px; }
+  .control-panel .panel-footnote { margin-top: 16px; padding-top: 11px; }
+  .control-panel .alignment-button { padding-top: 10px; }
   .topbar { padding: 24px; }
   .object-label { left: 27px; top: 130px; }
   .object-label h1 { font-size: 27px; }

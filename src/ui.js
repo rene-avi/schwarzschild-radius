@@ -90,6 +90,7 @@ export function createUI({ presets, metric = 'schwarzschild', initialPreset = 'g
       <div class="parameter-list">${controls.map(c => `<div class="parameter"><div class="parameter-heading"><label for="param-${c.key}">${c.label}</label><span class="parameter-output"><output for="param-${c.key}" data-control-output="${c.key}">—</output><span class="unit">${c.unit}</span></span></div><input id="param-${c.key}" name="${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.label}"></div>`).join('')}</div>
       <div class="panel-footnote"><span class="small-cross">+</span><span>Light follows the curvature of spacetime.</span></div>
       <button class="alignment-button" data-action="align"><span>Align a background star</span><kbd>E</kbd></button>
+      <button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false"><span>Background galaxy</span><span class="galaxy-state">OFF</span><kbd>G</kbd></button>
     </aside>
 
     <aside class="mission-panel" aria-label="Mission" inert>
@@ -394,6 +395,11 @@ export function createUI({ presets, metric = 'schwarzschild', initialPreset = 'g
 
   setPreset(initialPreset);
   return { update, setMode, setPreset, setNotice,
+    setGalaxy(shown) {
+      const button = hud.querySelector('[data-action="galaxy"]');
+      button.setAttribute('aria-pressed', String(shown));
+      button.querySelector('.galaxy-state').textContent = shown ? 'ON' : 'OFF';
+    },
     toggleMission() { setMissionOpen(missionPanel.inert); },
     get missionOpen() { return !missionPanel.inert; },
     toggleHelp() {

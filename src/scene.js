@@ -98,6 +98,7 @@ export class BlackHoleScene {
       uCameraRight: { value: new THREE.Vector3() },
       uCameraUp: { value: new THREE.Vector3() },
       uLayers: { value: new THREE.Vector4(1, 1, 1, 1) },
+      uGalaxy: { value: 0 },
       uWorldCount: { value: 0 },
       uWorldCenter: { value: Array.from({ length: 2 }, () => new THREE.Vector3()) },
       uWorldRadius: { value: [0, 0] },

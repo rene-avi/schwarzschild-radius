@@ -142,6 +142,10 @@ function action(type) {
       camera.alignStar();
       ui.setNotice('STELLAR ALIGNMENT · A background star forms an Einstein ring');
       break;
+    case 'alignGalaxy':
+      camera.alignGalaxy();
+      ui.setNotice('GALACTIC ALIGNMENT · Emberwheel forms an Einstein ring');
+      break;
     case 'reset':
       cancelProbeDrop();
       camera.reset();

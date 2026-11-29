@@ -74,6 +74,7 @@ The controls below share their labels and descriptions with `src/shortcuts.js`; 
 | Space | Pause or resume simulation |
 | R | Reset camera, probe and observer clock |
 | E | Align a background star |
+| G | Align the background galaxy |
 | H | Hide or reveal HUD |
 | Escape | Return to manual orbit |
 | W | Thrust inward |
@@ -135,9 +136,12 @@ Rendered distances use Schwarzschild radii, `rₛ = 2GM/c²`, with `rₛ = c = 1
 | Time ledger | Mission accumulates Home coordinate time, crew proper time and each orbiting body's proper time in SI seconds, independently of mass; mass sets orbit periods through GM/c³. Transfers are instantaneous and free. Spin changes affect future increments only. The ledger starts stopped at the ship; Start advances it from visible, unpaused simulation frames at 900 crew seconds per real second times time scale. |
 | Rendered spin | Illustrative disk rotation, inner edge and beaming; the picture remains Schwarzschild, with no Kerr frame dragging. |
 | Disk emission, colours and exposure | Gas follows the Doppler rotation direction at an illustrative angular speed. Illustrative turbulence, velocity prescription, blackbody colour fit, bounded sky brightness, added photon-ring glow, bloom and automatic exposure. These are display models, not a full radiative-transfer solution; probe glow, trails and signal-loss cutoff are also display choices. |
+| Emberwheel | Illustrative procedural spiral galaxy at infinity, lensed by the same escaped rays in both metrics. Surface brightness is conserved, with derivative filtering for unresolved detail and thin images; the observer's frequency shift applies as for the rest of the sky. It is not a real object; angular size and brightness are display choices. |
 | Lensing-strength slider | Illustrative variation of the effective radius for ray geometry and static frequency shifts; use 1× for the Schwarzschild reference. Probe physics always uses rₛ = 1 independently of this slider. |
 
 Bent rays can cross the emitting disk repeatedly, showing its far side above and below the shadow. **E** aligns a resolved background source to reveal an Einstein ring; its source-size transition is illustrative. The added glow at the critical impact parameter represents unresolved higher-order images and is distinct from that Einstein ring.
+
+Emberwheel is visible in the starting sky: an inclined disk with a warm bulge, two logarithmic spiral arms, blue knots and dust lanes. **G** returns to orbit at 35 rₛ on its axis to form an Einstein ring (the asymmetric critical-curve image in Kerr mode). Its exponential disk has a 0.03 rad half-light radius before the compact bulge and soft truncation near 0.09 rad. Pixel footprints widen and dilute the smooth emission and fade unresolved arm, knot and dust structure; extended emission receives no point-source magnification gain.
 
 World centres use three fixed-point light-delay iterations followed by a residual correction. Start phases are −0.9 rad for Lantern and 1.82 rad for Far Shore. Spheres are opaque surfaces, tested on the integrated ray's chords and its straight escape tail; the nearer sphere entry or disk crossing is composited first. Limb coverage blends over one pixel footprint at the world's distance, including the observer's lapse. Vacuum integration continues behind opaque hits to preserve neighbouring sky derivatives. The weak-field sky approximation stays in use, with ray integration added inside conservative angular cones around worlds. A sphere containing the camera is ignored. At constant spin, orbital periods are 2π/Ω in M time units, or π/Ω on the picture clock: Lantern takes about 130.6–133.7 simulation seconds and Far Shore about 4,130.
 

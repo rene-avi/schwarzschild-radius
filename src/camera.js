@@ -147,6 +147,14 @@ export class ObservatoryCamera {
     this.setCamera({ radius: 23, theta: 0, elevation: Math.atan2(5.8, 21), yaw: 0, pitch: 0 });
   }
 
+  alignGalaxy() {
+    this.setMode('orbit');
+    // Match the fixed source direction in galaxyLight.
+    const emberwheel = new Vector3(0.0148001735047023, -0.152375662186770, -0.988211825691928);
+    this.setCamera({ radius: 35, theta: Math.atan2(-emberwheel.x, -emberwheel.z),
+      elevation: Math.asin(-emberwheel.y), yaw: 0, pitch: 0 });
+  }
+
   setCamera({ radius = this.radius, theta = this.theta, elevation = this.elevation, yaw = this.gazeYaw, pitch = this.gazePitch }) {
     if (![radius, theta, elevation, yaw, pitch].every(Number.isFinite)) throw new RangeError('Camera values must be finite.');
     this.setMode('orbit');

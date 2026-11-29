@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
-import { pixels, afterRender } from '../pixels.mjs';
+import { pixels, afterRender, settledExposure } from '../pixels.mjs';
 
 const state = page => page.evaluate(() => window.eventHorizon.getState());
 
@@ -119,6 +119,8 @@ export const checks = [
       await page.keyboard.press('KeyH');
       await page.waitForFunction(() => getComputedStyle(document.querySelector('#hud')).opacity === '0');
       await advanceTo(page, 6);
+      // The on/off pair must not straddle the exposure still settling after boot.
+      await settledExposure(page);
       const initial = await difference(page, outDir, 'probe-6s.png');
       assert.ok(initial.size >= 12 && initial.width >= 3 && initial.height >= 3,
         `default-view probe must form a visible pixel cluster: ${JSON.stringify(initial)}`);

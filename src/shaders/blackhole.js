@@ -156,7 +156,7 @@ export const fragmentShader = /* glsl */ `
   vec3 galaxyLight(vec3 ray, vec3 dx, vec3 dy) {
     const vec3 emberwheel = vec3(0.0148001735047023, -0.152375662186770, -0.988211825691928);
     const float halfLightRadius = 0.03;
-    const float peakBrightness = 0.14;
+    const float peakBrightness = 0.45;
     float den = dot(ray, emberwheel);
     if (den < 0.994) return vec3(0.0);
 
@@ -190,10 +190,10 @@ export const fragmentShader = /* glsl */ `
     float cloud = 0.5, knots = 0.5;
     if (footprint * 180.0 < 0.65) cloud = skyNoise(vec3(q * 180.0, 7.3), footprint * 180.0);
     if (footprint * 480.0 < 0.65) knots = skyNoise(vec3(q * 480.0, -3.1), footprint * 480.0);
-    float lanes = 1.0 - 0.55 * dust * resolved;
+    float lanes = 1.0 - 0.4 * dust * resolved;
     vec3 smoothLight = blackbody(5500.0) * 0.65 * profile + blackbody(4000.0) * 0.35 * bulge;
     vec3 armLight = blackbody(10500.0) * vec3(0.65, 0.9, 1.2) * profile * arms * resolved
-      * (0.22 + 0.3 * cloud + 1.4 * pow(max(0.0, knots - 0.38), 2.0));
+      * (0.6 + 0.8 * cloud + 4.0 * pow(max(0.0, knots - 0.38), 2.0));
     return peakBrightness * edge * (smoothLight * lanes + armLight);
   }
 

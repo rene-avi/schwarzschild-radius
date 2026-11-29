@@ -151,7 +151,7 @@ export class ObservatoryCamera {
     this.setMode('orbit');
     // Match the fixed source direction in galaxyLight.
     const emberwheel = new Vector3(0.0148001735047023, -0.152375662186770, -0.988211825691928);
-    this.setCamera({ radius: 23, theta: Math.atan2(-emberwheel.x, -emberwheel.z),
+    this.setCamera({ radius: 35, theta: Math.atan2(-emberwheel.x, -emberwheel.z),
       elevation: Math.asin(-emberwheel.y), yaw: 0, pitch: 0 });
   }
 

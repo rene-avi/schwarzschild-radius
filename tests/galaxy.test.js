@@ -24,12 +24,12 @@ test('galaxy surface brightness follows only the stated smooth-profile widening 
       const component = s => Math.exp(-radius / Math.sqrt(s * s + variance)) * s * s / (s * s + variance);
       // Isolate emission independently of the colour fit, keeping the full shader return.
       const white = sample(radius, 0, step, { blackbody: () => [1, 1, 1] });
-      const expected = 0.14 * (0.65 * component(scale) + 0.35 * component(0.004));
+      const expected = 0.45 * (0.65 * component(scale) + 0.35 * component(0.004));
       for (const channel of white.value) close(channel, expected);
       assert.ok(result.value.every(Number.isFinite));
     }
   }
-  close(Math.max(...peak), 0.14);
+  close(Math.max(...peak), 0.45);
   // Resolved radiance is independent of tiny footprints, including sheared Jacobians.
   const { ray } = sourcePoint(0.02, 0.005);
   const base = galaxy(ray, [0, 0, 0], [0, 0, 0]).value;
@@ -122,7 +122,7 @@ test('G aligns the orbit camera on the actual GLSL galaxy axis and preserves E a
       camera.freeYaw = 0.4; camera.freePitch = -0.2;
       camera.alignGalaxy();
       assert.equal(camera.mode, 'orbit');
-      close(camera.position.length(), 23);
+      close(camera.position.length(), 35);
       assert.ok(camera.position.clone().normalize().negate().dot(new Vector3(...emberwheel)) > 0.999999);
       assert.ok(camera.forward.dot(new Vector3(...emberwheel)) > 0.999999);
       assert.equal(camera.gazeYaw, 0); assert.equal(camera.gazePitch, 0);
@@ -179,7 +179,7 @@ test('traceRay locates both default-view galaxy centre images for host frame com
   writeFileSync(new URL('../tmp/h1-image-positions.json', import.meta.url), JSON.stringify({
     viewport: [1440, 900], coordinateOrigin: 'top left; continuous pixel coordinates',
     holeCentre: [626.4, 450], camera: { r, theta, elevation }, direction: emberwheel,
-    sourceOffsetRadians: beta, sourcePositionAngleDegrees: 40, halfLightRadius: 0.03, peakBrightness: 0.14,
+    sourceOffsetRadians: beta, sourcePositionAngleDegrees: 40, halfLightRadius: 0.03, peakBrightness: 0.45,
     method: 'Schwarzschild traceRay, stepScale 0.025, bisection; refined 0.0125 within 0.01 px; no disk occlusion',
     primary, counter,
   }, null, 2) + '\n');

@@ -23,6 +23,7 @@ export const fragmentShader = /* glsl */ `
   uniform vec3 uCameraRight;
   uniform vec3 uCameraUp;
   uniform vec4 uLayers;
+  uniform float uGalaxy;
   uniform int uWorldCount;
   uniform vec3 uWorldCenter[2];
   uniform float uWorldRadius[2];
@@ -237,7 +238,7 @@ export const fragmentShader = /* glsl */ `
     float stable = 1.0 - smoothstep(0.008, 0.02, footprint);
     float source = mix(point * stable, resolved, alignment) * step(0.0, dot(ray, alignmentStar));
     skyLight += vec3(0.72, 0.83, 1.0) * source * 2.2;
-    skyLight += galaxyLight(ray, dx, dy);
+    if (uGalaxy > 0.5) skyLight += galaxyLight(ray, dx, dy);
     return skyLight;
   }
 

@@ -46,8 +46,8 @@ function diskCrossings(args) {
 }
 
 test('Kerr switch preserves the exact evaluated default shader and an empty material defines map', () => {
-  assert.equal(fragmentShader.length, 38563);
-  assert.equal(createHash('sha256').update(fragmentShader).digest('hex'), 'd738b80455a2dbe9b790c2c7df4ad3071979ad4b1b78cd2bb7aa6cb99fa57128');
+  assert.equal(fragmentShader.length, 38607);
+  assert.equal(createHash('sha256').update(fragmentShader).digest('hex'), 'c5404540b0f8173ba075eaf48355c5b81ac478a21fcf50457d6343ed1699dfac');
   const material = createRayMaterial({});
   assert.equal(material.fragmentShader, fragmentShader);
   assert.deepEqual(material.defines, {});

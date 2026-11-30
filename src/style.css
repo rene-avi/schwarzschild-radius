@@ -134,9 +134,10 @@ input[type="range"]::-moz-range-thumb { width: 8px; height: 8px; border: 0; bord
 input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #e9ad7520; }
 .panel-footnote { border-top: 1px solid #ffffff0b; margin-top: 25px; padding-top: 15px; display: flex; align-items: center; gap: 8px; color: #686b73; font-size: 9px; line-height: 1.5; }
 .small-cross { font: 15px var(--mono); color: #b18e6d; }
-.alignment-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 13px; }
-.alignment-button { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; padding: 0; color: #bca58b; font: 9px var(--mono); letter-spacing: .2px; white-space: nowrap; }
+.alignment-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
+.alignment-button { display: flex; flex: 1 1 auto; align-items: center; gap: 6px; padding: 13px 0 0; color: #bca58b; font: 9px var(--mono); letter-spacing: .2px; white-space: nowrap; }
 .alignment-button:hover { color: #efc79e; }
+.galaxy-button { justify-content: flex-end; }
 .galaxy-state { min-width: 3ch; font-weight: 700; }
 .galaxy-button[aria-pressed="true"] { color: #efc79e; }
 .panel-toggle { position: absolute; right: 36px; top: 105px; display: none !important; }
@@ -300,7 +301,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #e9ad752
   .control-panel .panel-heading { padding-bottom: 13px; }
   .control-panel .preset-tabs { margin-bottom: 16px; }
   .control-panel .panel-footnote { margin-top: 16px; padding-top: 11px; }
-  .control-panel .alignment-row { padding-top: 10px; }
+  .control-panel .alignment-button { padding-top: 10px; }
   .telemetry { left: 23px; bottom: 186px; width: 153px; }
   .telemetry-heading { font-size: 8.5px; letter-spacing: 1px; padding-bottom: 10px; }
   .metric { margin-top: 10px; }

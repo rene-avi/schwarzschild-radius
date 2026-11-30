@@ -63,7 +63,7 @@ Node measurements with a fresh Worker per drop at picture spin 0.998 and elevati
 
 ## Explore
 
-The controls below share their labels and descriptions with `src/shortcuts.js`; the consistency test checks every entry.
+The keyboard controls below share their labels and descriptions with `src/shortcuts.js`; the consistency test checks every shortcut entry.
 
 | Control | Action |
 | --- | --- |
@@ -74,8 +74,9 @@ The controls below share their labels and descriptions with `src/shortcuts.js`; 
 | Space | Pause or resume simulation |
 | R | Reset camera, probe and observer clock |
 | E | Align a background star |
+| Align star (panel) | Align a background star |
 | G | Show and align the background galaxy |
-| Background galaxy (panel) | Show or hide Emberwheel without moving the camera |
+| Galaxy (panel, beside Align star) | Show or hide Emberwheel without moving the camera |
 | H | Hide or reveal HUD |
 | Escape | Return to manual orbit |
 | W | Thrust inward |
@@ -142,7 +143,7 @@ Rendered distances use Schwarzschild radii, `rₛ = 2GM/c²`, with `rₛ = c = 1
 
 Bent rays can cross the emitting disk repeatedly, showing its far side above and below the shadow. **E** aligns a resolved background source to reveal an Einstein ring; its source-size transition is illustrative. The added glow at the critical impact parameter represents unresolved higher-order images and is distinct from that Einstein ring.
 
-Emberwheel is hidden on every load. The **Background galaxy** panel button shows or hides its inclined disk with a warm bulge, two logarithmic spiral arms, blue knots and dust lanes without moving the camera; its ON/OFF label shows the current state. **G** shows it and returns to orbit at 35 rₛ on its axis to form an Einstein ring (the asymmetric critical-curve image in Kerr mode); pressing G again keeps it visible. Reset and preset changes preserve its visibility, which is never stored. Its exponential disk has a 0.03 rad half-light radius before the compact bulge and soft truncation near 0.09 rad. Pixel footprints widen and dilute the smooth emission and fade unresolved arm, knot and dust structure; extended emission receives no point-source magnification gain.
+Emberwheel is hidden on every load. The **Galaxy** button beside **Align star** in the control panel shows or hides its inclined disk with a warm bulge, two logarithmic spiral arms, blue knots and dust lanes without moving the camera; its ON/OFF label shows the current state. **G** shows it and returns to orbit at 35 rₛ on its axis to form an Einstein ring (the asymmetric critical-curve image in Kerr mode); pressing G again keeps it visible. Reset and preset changes preserve its visibility, which is never stored. Its exponential disk has a 0.03 rad half-light radius before the compact bulge and soft truncation near 0.09 rad. Pixel footprints widen and dilute the smooth emission and fade unresolved arm, knot and dust structure; extended emission receives no point-source magnification gain.
 
 World centres use three fixed-point light-delay iterations followed by a residual correction. Start phases are −0.9 rad for Lantern and 1.82 rad for Far Shore. Spheres are opaque surfaces, tested on the integrated ray's chords and its straight escape tail; the nearer sphere entry or disk crossing is composited first. Limb coverage blends over one pixel footprint at the world's distance, including the observer's lapse. Vacuum integration continues behind opaque hits to preserve neighbouring sky derivatives. The weak-field sky approximation stays in use, with ray integration added inside conservative angular cones around worlds. A sphere containing the camera is ignored. At constant spin, orbital periods are 2π/Ω in M time units, or π/Ω on the picture clock: Lantern takes about 130.6–133.7 simulation seconds and Far Shore about 4,130.
 

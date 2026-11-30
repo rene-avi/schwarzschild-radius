@@ -89,8 +89,10 @@ export function createUI({ presets, metric = 'schwarzschild', initialPreset = 'g
       <div class="preset-tabs quality-tabs" role="group" aria-label="Quality">${['auto', 'high', 'balanced', 'performance'].map(mode => `<button data-quality="${mode}" aria-pressed="${mode === 'auto'}">${mode[0].toUpperCase() + mode.slice(1)}</button>`).join('')}</div>
       <div class="parameter-list">${controls.map(c => `<div class="parameter"><div class="parameter-heading"><label for="param-${c.key}">${c.label}</label><span class="parameter-output"><output for="param-${c.key}" data-control-output="${c.key}">—</output><span class="unit">${c.unit}</span></span></div><input id="param-${c.key}" name="${c.key}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.label}"></div>`).join('')}</div>
       <div class="panel-footnote"><span class="small-cross">+</span><span>Light follows the curvature of spacetime.</span></div>
-      <button class="alignment-button" data-action="align"><span>Align a background star</span><kbd>E</kbd></button>
-      <button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false"><span>Background galaxy</span><span class="galaxy-state">OFF</span><kbd>G</kbd></button>
+      <div class="alignment-row">
+        <button class="alignment-button" data-action="align" aria-label="Align a background star"><span>Align star</span><kbd>E</kbd></button>
+        <button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false" aria-label="Background galaxy"><span>Galaxy</span><span class="galaxy-state">OFF</span><kbd>G</kbd></button>
+      </div>
     </aside>
 
     <aside class="mission-panel" aria-label="Mission" inert>

@@ -124,7 +124,7 @@ test('galaxy starts hidden and button, G and debug share state, uniform and acce
   assert.match(sceneSource, /uGalaxy: \{ value: 0 \}/);
   assert.match(main, /let galaxy = false;/);
   assert.match(main, /mission: \{ open: ui\.missionOpen, running: missionRunning \}, galaxy,/);
-  assert.match(uiSource, /data-action="align"[^\n]+\n\s*<button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false"><span>Background galaxy<\/span><span class="galaxy-state">OFF<\/span><kbd>G<\/kbd>/);
+  assert.match(uiSource, /<div class="alignment-row">\s*<button class="alignment-button" data-action="align" aria-label="Align a background star"><span>Align star<\/span><kbd>E<\/kbd><\/button>\s*<button class="alignment-button galaxy-button" data-action="galaxy" aria-pressed="false" aria-label="Background galaxy"><span>Galaxy<\/span><span class="galaxy-state">OFF<\/span><kbd>G<\/kbd><\/button>\s*<\/div>/);
   assert.equal((main.match(/\bgalaxy\s*=(?!=)/g) || []).length, 2, 'only initialization and shared setter assign visibility');
   for (const metric of ['schwarzschild', 'kerr']) {
     const button = { pressed: 'false', word: { textContent: 'OFF' },

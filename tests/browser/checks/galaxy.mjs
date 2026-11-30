@@ -110,4 +110,70 @@ export const checks = [
       assert.ok(restored <= 50, `${restored} changed pixels after hiding again; expected at most 50`);
     },
   },
+  {
+    name: 'galaxy controls share one visible row without scrolling at all panel sizes',
+    path: '/?debug=1',
+    uiOnly: true,
+    async run({ page, url, outDir }) {
+      // Preserve the runner's software UI drawing-buffer cap across page loads.
+      const capped = await page.evaluate(() => {
+        const canvas = document.querySelector('#universe');
+        return canvas.width * canvas.height <= 4096;
+      });
+      const measurements = [];
+      for (const [width, height] of [[1440, 900], [1440, 820], [1280, 740], [1000, 800], [375, 812]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`${url}/?debug=1`, { waitUntil: 'load' });
+        await page.waitForFunction(capped => {
+          if (!window.eventHorizon?.debug) return false;
+          if (capped) window.eventHorizon.debug.setRenderBudget(4096);
+          return window.eventHorizon.getState().clock > 0;
+        }, capped);
+        if (await page.locator('.control-panel').evaluate(panel => panel.inert)) {
+          await page.locator('.panel-toggle').click();
+        }
+        await page.waitForFunction(() => {
+          const panel = document.querySelector('.control-panel');
+          return !panel.inert && getComputedStyle(panel).opacity === '1';
+        });
+        await page.locator('.control-panel').evaluate(panel => { panel.scrollTop = 0; });
+        await page.waitForFunction(() => document.querySelector('.control-panel').scrollTop === 0);
+        const layout = await page.evaluate(() => {
+          const panel = document.querySelector('.control-panel');
+          const row = panel.querySelector('.alignment-row');
+          const align = row.querySelector('[data-action="align"]');
+          const galaxy = row.querySelector('[data-action="galaxy"]');
+          const rect = element => {
+            const { top, bottom, left, right, width, height } = element.getBoundingClientRect();
+            return { top, bottom, left, right, width, height };
+          };
+          const panelRect = rect(panel);
+          const top = panelRect.top + panel.clientTop, left = panelRect.left + panel.clientLeft;
+          return {
+            viewport: { width: innerWidth, height: innerHeight },
+            panel: panelRect,
+            clientBox: { top, bottom: top + panel.clientHeight, left, right: left + panel.clientWidth,
+              width: panel.clientWidth, height: panel.clientHeight },
+            scrollTop: panel.scrollTop,
+            row: { ...rect(row), scrollWidth: row.scrollWidth, clientWidth: row.clientWidth },
+            align: rect(align), galaxy: rect(galaxy),
+            state: rect(galaxy.querySelector('.galaxy-state')), key: rect(galaxy.querySelector('kbd')),
+          };
+        });
+        measurements.push(layout);
+        await writeFile(join(outDir, 'galaxy-layout.json'), JSON.stringify(measurements, null, 2) + '\n');
+        const context = `${width}x${height}: ${JSON.stringify(layout)}`;
+        assert.equal(layout.scrollTop, 0, context);
+        for (const box of [layout.state, layout.key]) {
+          assert.ok(box.top >= layout.clientBox.top && box.bottom <= layout.clientBox.bottom
+            && box.left >= layout.clientBox.left && box.right <= layout.clientBox.right, context);
+        }
+        assert.equal(layout.align.top, layout.galaxy.top, context);
+        assert.ok(layout.align.right <= layout.galaxy.left, context);
+        assert.ok(layout.align.height <= 31 && layout.galaxy.height <= 31, context);
+        assert.ok(layout.row.scrollWidth <= layout.row.clientWidth, context);
+        assert.ok(layout.row.height <= 31, context);
+      }
+    },
+  },
 ];
